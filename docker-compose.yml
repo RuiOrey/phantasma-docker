@@ -21,7 +21,9 @@ services:
   # PHANTASMA – Assistente principal
   # ---------------------------------------------------------
   phantasma:
-    build: ./phantasma
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: phantasma
     restart: unless-stopped
     depends_on:
