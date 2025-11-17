@@ -1,0 +1,3 @@
+[submodule "phantasma"]
+	path = phantasma
+	url = https://github.com/upmferraz/phantasma.git
