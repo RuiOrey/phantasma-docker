@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Phantasma API Test</title>
+<style>
+body { font-family: sans-serif; max-width: 600px; margin: 40px auto; }
+input, button { padding: 12px; font-size: 18px; width: 100%; margin-top: 10px; }
+textarea { width: 100%; height: 200px; margin-top: 20px; }
+</style>
+</head>
+<body>
+<h1>Phantasma Stack Test</h1>
+
+<button onclick="testSearx()">Test SearxNG</button>
+<button onclick="testOllama()">Test Ollama</button>
+
+<textarea id="out"></textarea>
+
+<script>
+function out(t){ document.getElementById("out").value = t }
+
+async function testSearx(){
+  let r = await fetch("http://localhost:8080/search?q=chatgpt&format=json");
+  out(JSON.stringify(await r.json(), null, 2));
+}
+
+async function testOllama(){
+  let r = await fetch("http://localhost:11434/api/tags");
+  out(JSON.stringify(await r.json(), null, 2));
+}
+</script>
+
+</body>
+</html>
