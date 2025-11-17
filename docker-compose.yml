@@ -1,0 +1,66 @@
+services:
+
+  # ---------------------------------------------------------
+  # SEARXNG – motor de busca interno
+  # ---------------------------------------------------------
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    environment:
+      - BASE_URL=http://searxng:8080/
+      - INSTANCE_NAME=SearxNG-Local
+    ports:
+      - "8080:8080"     # opcional – remove se quiseres só interno
+    volumes:
+      - searxng-settings:/etc/searxng
+    networks:
+      - phantasma-net
+
+  # ---------------------------------------------------------
+  # PHANTASMA – Assistente principal
+  # ---------------------------------------------------------
+  phantasma:
+    build: ./phantasma
+    container_name: phantasma
+    restart: unless-stopped
+    depends_on:
+      - searxng
+    devices:
+      - "/dev/snd:/dev/snd"
+      - "/dev/dri:/dev/dri"
+    volumes:
+      - ./phantasma/config.py:/app/config.py
+      - ./phantasma/skills:/app/skills
+      - /run/user/1000/pulse/native:/run/user/1000/pulse/native
+    environment:
+      PULSE_SERVER: unix:/run/user/1000/pulse/native
+
+      # ← agora o Phantasma fala com o Ollama DO HOST
+      OLLAMA_HOST: http://host.docker.internal:11434
+
+      # ← SearxNG interno via rede docker
+      SEARXNG_URL: http://searxng:8080
+    networks:
+      - phantasma-net
+
+  # ---------------------------------------------------------
+  # TEST-API – página web para testar APIs
+  # ---------------------------------------------------------
+  testapi:
+    image: nginx:stable
+    container_name: phantasma-test
+    volumes:
+      - ./test-api:/usr/share/nginx/html:ro
+    ports:
+      - "8088:80"
+    networks:
+      - phantasma-net
+
+
+networks:
+  phantasma-net:
+
+volumes:
+  searxng-settings:
+
